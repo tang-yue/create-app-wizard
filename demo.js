@@ -4,7 +4,7 @@
 const { spawn } = require('child_process');
 const path = require('path');
 
-console.log('🎬 Interactive CLI Demo - 自动演示');
+console.log('🎬 create-app-wizard - 自动演示');
 console.log('=====================================\n');
 
 // 模拟用户输入的步骤

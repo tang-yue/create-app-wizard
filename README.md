@@ -1,6 +1,6 @@
-# create-demo-cli
+# create-app-wizard
 
-[![npm version](https://badge.fury.io/js/create-demo-cli.svg)](https://badge.fury.io/js/create-demo-cli)
+[![npm version](https://badge.fury.io/js/create-app-wizard.svg)](https://badge.fury.io/js/create-app-wizard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D16.0.0-brightgreen)](https://nodejs.org/)
 
@@ -9,29 +9,33 @@ Interactive CLI tool for creating projects with guided prompts, similar to `crea
 ## ✨ Features
 
 - 🎯 **Interactive Project Creation** - Step-by-step guided setup
-- 📋 **Multiple Project Types** - Full-stack, React, Vue, API, and minimal projects
+- 📋 **Multiple Project Types** - Full-stack, React, Vue, and API projects
 - 🎨 **Tech Stack Options** - Choose from popular frameworks and tools
 - ✅ **Configuration Preview** - Review settings before creating
 - 📦 **Auto-Generate Structure** - Complete project setup with one command
+- ⚡ **Auto Dependency Installation** - Automatic install for NestJS & CRA projects
+- 🔧 **Smart Tool Integration** - Intelligent ESLint, Prettier integration
+- 🔗 **Git Hooks** - Husky + lint-staged for automated quality checks
+- 🚀 **CI/CD Ready** - GitHub Actions templates included
 
 ## 🚀 Quick Start
 
 ### Install Globally
 
 ```bash
-npm install -g create-demo-cli
+npm install -g create-app-wizard
 ```
 
 ### Create Your First Project
 
 ```bash
-create-demo
+create-app
 ```
 
 Or use with npx:
 
 ```bash
-npx create-demo-cli
+npx create-app-wizard
 ```
 
 ## 📋 Supported Project Types
@@ -40,36 +44,35 @@ npx create-demo-cli
 |------|-------------|-------------|
 | 🔧 **Full-stack Web App** | Next.js + API backend | Next.js, Nuxt.js |
 | ⚛️ **React Frontend App** | React single-page apps | React + Vite, CRA |
-| 🟢 **Node.js API Server** | Backend API services | Express, Fastify, NestJS |
+| 🟢 **Node.js API Server** | Backend API services | NestJS |
 | 📱 **Vue.js App** | Vue.js applications | Vue 3 + Vite, Nuxt 3 |
-| 🎯 **Minimal JavaScript** | Basic JS projects | Vanilla JS, Node.js |
 
 ## 🛠️ Additional Features
 
 - **Package Managers**: npm, yarn, pnpm
 - **Code Quality**: ESLint, Prettier
-- **Testing**: Jest
+- **Git Hooks**: Husky + lint-staged
 - **Documentation**: Storybook
 - **CI/CD**: GitHub Actions
 
 ## 📖 Example Usage
 
 ```bash
-$ create-demo
+$ create-app
 
-🚀 Welcome to Interactive CLI Demo!
+🚀 Welcome to create-app-wizard!
 
 ? What is the name of your project? my-awesome-app
 ? Select a project type: 🔧 Full-stack Web App (Next.js + API)
 ? Choose your tech stack: Next.js + TypeScript + Tailwind
-? Select additional features: ESLint, Prettier, Jest
+? Select additional features: ESLint, Prettier, Husky, Lint Staged
 ? Does this look good? Yes
 
 📋 Project Configuration:
 Project Name: my-awesome-app
 Project Type: fullstack
 Tech Stack: next-ts-tailwind
-Features: eslint, prettier, jest
+Features: eslint, prettier, husky, lint-staged
 
 Creating your project... ✓
 
@@ -77,17 +80,20 @@ Creating your project... ✓
 
 Next steps:
 1. cd my-awesome-app
-2. npm install
-3. npm run dev
+2. npm run dev  # Dependencies are already installed!
 
 Happy coding! 🎊
+
+ℹ️  For NestJS and Create React App projects, dependencies are installed automatically.
+
+ℹ️  Git hooks are now active! Code will be automatically linted and formatted before each commit.
 ```
 
 ## ⚡ How It Works
 
 ### Real Scaffolding Integration
 
-Unlike traditional CLI tools that generate basic files, `create-demo-cli` integrates with **official scaffolding tools**:
+Unlike traditional CLI tools that generate basic files, `create-app-wizard` integrates with **official scaffolding tools**:
 
 | Tech Stack | Scaffolding Tool | Command Example |
 |------------|------------------|-----------------|
@@ -96,6 +102,18 @@ Unlike traditional CLI tools that generate basic files, `create-demo-cli` integr
 | Vue 3 + Vite | `create-vite` | `npm create vite@latest --template vue-ts` |
 | Nuxt 3 | `nuxi` | `npx nuxi@latest init` |
 | NestJS | `@nestjs/cli` | `npx @nestjs/cli new` |
+
+### Smart Dependency Management
+
+Our CLI intelligently handles dependencies based on what each scaffolding tool provides:
+
+| Tool | ESLint | Prettier | Our Strategy |
+|------|--------|----------|-------------|
+| **Next.js** | ✅ Built-in | ❌ | Add Prettier if selected |
+| **Vite** | ❌ | ❌ | Add ESLint + Prettier if selected |
+| **Nuxt** | ✅ Built-in | ❌ | Add Prettier if selected |
+| **CRA** | ✅ Built-in | ❌ | Add Prettier if selected |
+| **NestJS** | ✅ Built-in | ✅ Built-in | Usually no additions needed |
 
 ### Smart Command Generation
 
@@ -144,8 +162,8 @@ my-basic-app/
 
 1. Clone the repository
 ```bash
-git clone https://github.com/tangyue/create-demo-cli.git
-cd create-demo-cli
+git clone https://github.com/tang-yue/create-app-wizard.git
+cd create-app-wizard
 ```
 
 2. Install dependencies
@@ -168,7 +186,7 @@ npm test
 
 ### Command Line Options
 
-- `create-demo` - Start the interactive project creation wizard
+- `create-app` - Start the interactive project creation wizard
 
 ## 🤝 Contributing
 
@@ -191,8 +209,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Support
 
-If you have any questions or issues, please open an issue on [GitHub](https://github.com/tangyue/create-demo-cli/issues).
+If you have any questions or issues, please open an issue on [GitHub](https://github.com/tangyue/create-app-wizard/issues).
 
 ---
 
-**Made with ❤️ by tangyue**
+**Made with ❤️ by tang-yue**

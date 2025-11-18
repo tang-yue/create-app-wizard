@@ -1,10 +1,10 @@
 {
-  "name": "create-demo-cli",
+  "name": "create-app-wizard",
   "version": "1.0.0",
   "description": "Interactive CLI tool for creating projects with guided prompts - create full-stack apps, React/Vue apps, or Node.js APIs with ease",
   "main": "index.js",
   "bin": {
-    "create-demo": "bin/index.js"
+    "create-app": "bin/index.js"
   },
   "files": [
     "bin",
@@ -21,11 +21,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tangyue/create-demo-cli.git"
+    "url": "git+https://github.com/tang-yue/create-app-wizard.git"
   },
-  "homepage": "https://github.com/tangyue/create-demo-cli#readme",
+  "homepage": "https://github.com/tang-yue/create-app-wizard#readme",
   "bugs": {
-    "url": "https://github.com/tangyue/create-demo-cli/issues"
+    "url": "https://github.com/tang-yue/create-app-wizard/issues"
   },
   "keywords": [
     "cli",

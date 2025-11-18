@@ -1,6 +1,6 @@
 # 📦 Publishing Guide
 
-This guide will help you publish the `create-demo-cli` package to npm.
+This guide will help you publish the `create-app-wizard` package to npm.
 
 ## 🔧 Prerequisites
 
@@ -17,8 +17,8 @@ Before publishing, make sure you have:
 
 1. **Create GitHub Repository**
    ```bash
-   # Create a new repository on GitHub named "create-demo-cli"
-   # URL: https://github.com/YOUR_USERNAME/create-demo-cli
+   # Create a new repository on GitHub named "create-app-wizard"
+   # URL: https://github.com/YOUR_USERNAME/create-app-wizard
    ```
 
 2. **Initialize Git and Push Code**
@@ -31,7 +31,7 @@ Before publishing, make sure you have:
    git commit -m "Initial commit: Interactive CLI demo tool"
 
    # Add remote repository
-   git remote add origin https://github.com/YOUR_USERNAME/create-demo-cli.git
+   git remote add origin https://github.com/YOUR_USERNAME/create-app-wizard.git
 
    # Push to GitHub
    git branch -M main
@@ -54,7 +54,7 @@ Before publishing, test that everything works:
    npm install -g .
 
    # Test the command
-   create-demo
+   create-app
    ```
 
 2. **Run tests**
@@ -97,10 +97,10 @@ npm publish
 1. **Check npm**
    ```bash
    # Search for your package
-   npm search create-demo-cli
+   npm search create-app-cli
 
    # View package details
-   npm view create-demo-cli
+   npm view create-app-cli
    ```
 
 2. **Test Installation**
@@ -109,10 +109,10 @@ npm publish
    mkdir test-install && cd test-install
 
    # Install your published package
-   npm install -g create-demo-cli
+   npm install -g create-app-cli
 
    # Test the command
-   create-demo
+   create-app
    ```
 
 ## 🔧 Troubleshooting
@@ -165,10 +165,10 @@ npm publish
 #### Deprecate Old Versions
 ```bash
 # Deprecate a specific version
-npm deprecate create-demo-cli@1.0.0 "Use version 1.0.1 instead"
+npm deprecate create-app-cli@1.0.0 "Use version 1.0.1 instead"
 
 # Undeprecate
-npm deprecate create-demo-cli@1.0.0 ""
+npm deprecate create-app-cli@1.0.0 ""
 ```
 
 ## 📚 Additional Configuration
@@ -178,7 +178,7 @@ npm deprecate create-demo-cli@1.0.0 ""
 Update your README.md with npm badges:
 
 ```markdown
-[![npm version](https://badge.fury.io/js/create-demo-cli.svg)](https://badge.fury.io/js/create-demo-cli)
+[![npm version](https://badge.fury.io/js/create-app-cli.svg)](https://badge.fury.io/js/create-app-cli)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D16.0.0-brightgreen)](https://nodejs.org/)
 ```
@@ -227,10 +227,10 @@ jobs:
 
 ```bash
 # Check download stats
-npm view create-demo-cli downloads
+npm view create-app-cli downloads
 
 # Check dependents
-npm view create-demo-cli dependents
+npm view create-app-cli dependents
 
 # Update dependencies regularly
 npm audit

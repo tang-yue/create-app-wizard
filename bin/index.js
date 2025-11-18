@@ -9,7 +9,7 @@ const { execSync } = require('child_process');
 
 // 欢迎信息
 function showWelcome() {
-  console.log(chalk.blue.bold('🚀 Welcome to Interactive CLI Demo!'));
+  console.log(chalk.blue.bold('🚀 Welcome to create-app-wizard!'));
   console.log(chalk.gray('Create your project with interactive prompts\n'));
 }
 
@@ -46,8 +46,7 @@ async function selectProjectType() {
         { name: '🔧 Full-stack Web App (Next.js + API)', value: 'fullstack' },
         { name: '⚛️  React Frontend App', value: 'react' },
         { name: '🟢 Node.js API Server', value: 'api' },
-        { name: '📱 Vue.js App', value: 'vue' },
-        { name: '🎯 Minimal JavaScript Project', value: 'minimal' }
+        { name: '📱 Vue.js App', value: 'vue' }
       ]
     }
   ]);
@@ -59,28 +58,19 @@ async function selectTechStack(projectType) {
   const techStackOptions = {
     fullstack: [
       { name: 'Next.js + TypeScript + Tailwind', value: 'next-ts-tailwind' },
-      { name: 'Next.js + JavaScript + CSS', value: 'next-js-css' },
       { name: 'Nuxt.js + Vue 3', value: 'nuxt-vue3' }
     ],
     react: [
       { name: 'React + TypeScript + Vite', value: 'react-ts-vite' },
-      { name: 'React + JavaScript + Vite', value: 'react-js-vite' },
-      { name: 'Create React App + TypeScript', value: 'cra-ts' }
+      { name: 'Create React App + TypeScript（Webpack）', value: 'cra-ts' }
     ],
     api: [
-      { name: 'Express + TypeScript', value: 'express-ts' },
-      { name: 'Fastify + TypeScript', value: 'fastify-ts' },
       { name: 'NestJS', value: 'nestjs' }
     ],
     vue: [
       { name: 'Vue 3 + TypeScript + Vite', value: 'vue3-ts-vite' },
-      { name: 'Vue 3 + JavaScript + Vite', value: 'vue3-js-vite' },
       { name: 'Nuxt 3', value: 'nuxt3' }
     ],
-    minimal: [
-      { name: 'Vanilla JavaScript', value: 'vanilla-js' },
-      { name: 'Node.js + TypeScript', value: 'node-ts' }
-    ]
   };
 
   const answers = await inquirer.prompt([
@@ -88,7 +78,7 @@ async function selectTechStack(projectType) {
       type: 'list',
       name: 'techStack',
       message: 'Choose your tech stack:',
-      choices: techStackOptions[projectType] || techStackOptions.minimal
+      choices: techStackOptions[projectType]
     }
   ]);
   return answers.techStack;
@@ -102,16 +92,14 @@ async function selectFeatures(techStack) {
     { name: '📦 Package Manager: pnpm', value: 'pnpm' },
     { name: '🔧 ESLint', value: 'eslint' },
     { name: '🔧 Prettier', value: 'prettier' },
-    { name: '🧪 Testing (Jest)', value: 'jest' },
+    { name: '🔗 Git Hooks (husky)', value: 'husky' },
+    { name: '📋 Lint Staged', value: 'lint-staged' },
     { name: '📚 Storybook', value: 'storybook' },
     { name: '🚀 GitHub Actions CI', value: 'github-actions' }
   ];
 
-  // 根据技术栈调整默认选择
-  const defaults = ['eslint', 'prettier'];
-  if (techStack.includes('ts') || techStack.includes('typescript')) {
-    defaults.push('jest');
-  }
+  // 企业级项目默认包含Git Hooks和Lint Staged
+  const defaults = ['eslint', 'prettier', 'husky', 'lint-staged'];
 
   const answers = await inquirer.prompt([
     {
@@ -163,6 +151,13 @@ async function createProject(config) {
 
     // 根据技术栈调用相应的脚手架工具
     await createProjectWithScaffolding(config, projectPath);
+
+    // 对于某些技术栈，自动安装依赖
+    const shouldAutoInstall = ['nestjs', 'cra-ts'].includes(config.techStack);
+    if (shouldAutoInstall) {
+      spinner.text = 'Installing dependencies...';
+      await installDependencies(config, projectPath);
+    }
 
     spinner.succeed('Project created successfully!');
 
@@ -232,9 +227,6 @@ function getScaffoldingCommand(config) {
     case 'next-ts-tailwind':
       return `npx create-next-app@latest ${projectName} --ts --tailwind --eslint --app --src-dir --import-alias "@/*"`;
 
-    case 'next-js-css':
-      return `npx create-next-app@latest ${projectName} --js --eslint --app --src-dir`;
-
     case 'nuxt-vue3':
       return `npx nuxi@latest init ${projectName}`;
 
@@ -244,14 +236,8 @@ function getScaffoldingCommand(config) {
     case 'react-ts-vite':
       return `npm create vite@latest ${projectName} -- --template react-ts`;
 
-    case 'react-js-vite':
-      return `npm create vite@latest ${projectName} -- --template react`;
-
     case 'vue3-ts-vite':
       return `npm create vite@latest ${projectName} -- --template vue-ts`;
-
-    case 'vue3-js-vite':
-      return `npm create vite@latest ${projectName} -- --template vue`;
 
     case 'cra-ts':
       return `npx create-react-app ${projectName} --template typescript`;
@@ -296,11 +282,7 @@ async function addNextJsExtraConfig(config, projectPath) {
     packageJson.scripts['lint:fix'] = 'next lint --fix';
     packageJson.scripts['type-check'] = 'tsc --noEmit';
 
-    // 如果用户选择了额外的功能，添加相应配置
-    if (config.features.includes('jest')) {
-      packageJson.scripts['test'] = 'jest';
-      packageJson.scripts['test:watch'] = 'jest --watch';
-    }
+    // Next.js已经内置了测试相关的脚本
 
     // 写回package.json
     await fs.writeFile(packageJsonPath, JSON.stringify(packageJson, null, 2));
@@ -313,9 +295,14 @@ async function addNextJsExtraConfig(config, projectPath) {
 // Vite额外配置
 async function addViteExtraConfig(config, projectPath) {
   try {
-    // 如果用户选择了ESLint，添加ESLint配置
+    // 如果用户选择了ESLint，添加适合项目类型的ESLint配置
     if (config.features.includes('eslint')) {
-      const eslintConfig = `module.exports = {
+      let eslintConfig;
+
+      // 根据技术栈生成不同的ESLint配置
+      if (config.techStack.includes('react')) {
+        // React项目的ESLint配置
+        eslintConfig = `module.exports = {
   root: true,
   env: { browser: true, es2020: true },
   extends: [
@@ -334,10 +321,47 @@ async function addViteExtraConfig(config, projectPath) {
   },
 }
 `;
+      } else if (config.techStack.includes('vue')) {
+        // Vue项目的ESLint配置
+        eslintConfig = `module.exports = {
+  root: true,
+  env: { browser: true, es2020: true, node: true },
+  extends: [
+    'eslint:recommended',
+    'plugin:@typescript-eslint/recommended',
+    'plugin:vue/vue3-essential',
+    '@vue/eslint-config-typescript',
+  ],
+  ignorePatterns: ['dist', '.eslintrc.cjs'],
+  parser: 'vue-eslint-parser',
+  parserOptions: {
+    parser: '@typescript-eslint/parser',
+    sourceType: 'module',
+    ecmaVersion: 2020,
+    requireConfigFile: false,
+    extraFileExtensions: ['.vue'],
+  },
+  plugins: ['vue'],
+  rules: {
+    'vue/multi-word-component-names': 'off',
+  },
+}
+`;
+      }
 
+      if (eslintConfig) {
+      // ESLint 支持多种配置文件名，按优先级查找:
+      // 1. eslint.config.js (新格式)
+      // 2. eslint.config.mjs
+      // 3. eslint.config.cjs
+      // 4. .eslintrc.js
+      // 5. .eslintrc.cjs (我们选择这个)
+      // 6. .eslintrc.yaml/yml
+      // 7. .eslintrc.json
       const eslintPath = path.join(projectPath, '.eslintrc.cjs');
       if (!await fs.pathExists(eslintPath)) {
         await fs.writeFile(eslintPath, eslintConfig);
+      }
       }
     }
 
@@ -375,7 +399,32 @@ indent_size = 2
 
     await fs.writeFile(path.join(projectPath, '.editorconfig'), editorConfig);
 
-    // 如果用户选择了Prettier，添加配置
+    // 检查是否需要添加额外的工具配置
+    const packageJsonPath = path.join(projectPath, 'package.json');
+
+    if (await fs.pathExists(packageJsonPath)) {
+      const packageJson = JSON.parse(await fs.readFile(packageJsonPath, 'utf8'));
+      let needsUpdate = false;
+
+      // 初始化scripts对象
+      if (!packageJson.scripts) packageJson.scripts = {};
+
+      // 如果用户选择了ESLint，添加ESLint脚本（如果不存在）
+      if (config.features.includes('eslint')) {
+        if (!packageJson.scripts.lint) {
+          packageJson.scripts.lint = 'eslint . --ext .js,.jsx,.ts,.tsx';
+          packageJson.scripts['lint:fix'] = 'eslint . --ext .js,.jsx,.ts,.tsx --fix';
+          needsUpdate = true;
+        }
+        // 确保ESLint依赖存在（有些脚手架可能没有包含）
+        if (!packageJson.devDependencies) packageJson.devDependencies = {};
+        if (!packageJson.devDependencies.eslint) {
+          packageJson.devDependencies.eslint = '^8.0.0';
+          needsUpdate = true;
+        }
+      }
+
+      // 如果用户选择了Prettier，添加配置和脚本（Prettier通常不在脚手架中）
     if (config.features.includes('prettier')) {
       const prettierConfig = `{
   "semi": true,
@@ -386,12 +435,137 @@ indent_size = 2
   "useTabs": false
 }
 `;
-
       await fs.writeFile(path.join(projectPath, '.prettierrc'), prettierConfig);
+
+        if (!packageJson.scripts['format']) {
+          packageJson.scripts.format = 'prettier --write .';
+          packageJson.scripts['format:check'] = 'prettier --check .';
+          needsUpdate = true;
+        }
+        // 添加Prettier依赖（通常不在脚手架中）
+        if (!packageJson.devDependencies.prettier) {
+          packageJson.devDependencies.prettier = '^3.0.0';
+          needsUpdate = true;
+        }
+      }
+
+
+      // 如果用户选择了Husky，设置Git hooks
+      if (config.features.includes('husky')) {
+        if (!packageJson.devDependencies) packageJson.devDependencies = {};
+        if (!packageJson.devDependencies.husky) {
+          packageJson.devDependencies.husky = '^8.0.0';
+
+          // 添加prepare脚本用于初始化husky
+          packageJson.scripts.prepare = 'husky install';
+          packageJson.scripts['postinstall'] = 'husky install || true';
+          needsUpdate = true;
+        }
+      }
+
+      // 如果用户选择了lint-staged，配置lint-staged
+      if (config.features.includes('lint-staged')) {
+        if (!packageJson.devDependencies) packageJson.devDependencies = {};
+        if (!packageJson.devDependencies['lint-staged']) {
+          packageJson.devDependencies['lint-staged'] = '^13.0.0';
+
+          // 配置lint-staged规则
+          packageJson['lint-staged'] = {
+            '*.{js,jsx,ts,tsx}': [
+              'eslint --fix',
+              'prettier --write'
+            ],
+            '*.{json,css,md}': [
+              'prettier --write'
+            ]
+          };
+          needsUpdate = true;
+        }
+      }
+
+      // 如果需要更新package.json
+      if (needsUpdate) {
+        await fs.writeFile(packageJsonPath, JSON.stringify(packageJson, null, 2));
+      }
+
+      // 设置Husky hooks（如果选择了husky）
+      if (config.features.includes('husky')) {
+        await setupHuskyHooks(projectPath);
+      }
     }
 
   } catch (error) {
     console.warn('⚠️  Could not add common configuration:', error.message);
+  }
+}
+
+// 自动安装依赖
+async function installDependencies(config, projectPath) {
+  const { execSync } = require('child_process');
+
+  try {
+    const packageManager = getPackageManager(config);
+    const installCmd = packageManager === 'yarn' ? 'yarn install' : `${packageManager} install`;
+
+    console.log(`\n📦 Running: ${installCmd}`);
+
+    // 执行安装命令
+    execSync(installCmd, {
+      cwd: projectPath,
+      stdio: 'inherit',
+      env: { ...process.env, FORCE_COLOR: '1' }
+    });
+
+    console.log('✅ Dependencies installed successfully');
+
+    // 如果选择了husky，自动运行prepare
+    if (config.features.includes('husky')) {
+      const runCmd = packageManager === 'yarn' ? 'yarn run' : `${packageManager} run`;
+      console.log(`\n🔗 Running: ${runCmd} prepare`);
+
+      execSync(`${runCmd} prepare`, {
+        cwd: projectPath,
+        stdio: 'inherit',
+        env: { ...process.env, FORCE_COLOR: '1' }
+      });
+
+      console.log('✅ Husky Git hooks initialized');
+    }
+
+  } catch (error) {
+    console.warn('⚠️  Could not install dependencies automatically:', error.message);
+    console.log('💡 You can install dependencies manually later with your chosen package manager');
+  }
+}
+
+// 设置Husky Git hooks
+async function setupHuskyHooks(projectPath) {
+  try {
+    // 创建.husky目录
+    const huskyDir = path.join(projectPath, '.husky');
+    await fs.ensureDir(huskyDir);
+
+    // 创建pre-commit hook
+    const preCommitHook = `#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+npx lint-staged
+`;
+
+    const preCommitPath = path.join(huskyDir, 'pre-commit');
+    await fs.writeFile(preCommitPath, preCommitHook);
+
+    // 设置执行权限
+    try {
+      await fs.chmod(preCommitPath, '755');
+    } catch (error) {
+      // Windows系统可能不支持chmod，忽略错误
+    }
+
+    console.log('✅ Git hooks configured with Husky');
+
+  } catch (error) {
+    console.warn('⚠️  Could not setup Husky hooks:', error.message);
   }
 }
 
@@ -425,10 +599,6 @@ function generatePackageJson(config) {
     devDependencies['prettier'] = '^3.0.0';
   }
 
-  // Jest
-  if (config.features.includes('jest')) {
-    devDependencies['jest'] = '^29.0.0';
-  }
 
   // 添加到package.json
   if (Object.keys(dependencies).length > 0) {
@@ -446,7 +616,7 @@ async function createProjectFiles(config, projectPath) {
   // 创建README.md
   const readme = `# ${config.projectName}
 
-A ${config.projectType} project created with Interactive CLI Demo.
+A ${config.projectType} project created with create-app-wizard.
 
 ## Tech Stack
 - ${config.techStack}
@@ -481,7 +651,7 @@ ${config.projectName}/
 
   // 创建主入口文件
   const mainContent = `// ${config.projectName}
-// Created with Interactive CLI Demo
+// Created with create-app-wizard
 // Tech Stack: ${config.techStack}
 // Features: ${config.features.join(', ')}
 
@@ -505,21 +675,39 @@ coverage/
   await fs.writeFile(path.join(projectPath, '.gitignore'), gitignore);
 }
 
+// 获取用户选择的包管理器
+function getPackageManager(config) {
+  if (config.features.includes('pnpm')) return 'pnpm';
+  if (config.features.includes('yarn')) return 'yarn';
+  return 'npm'; // 默认npm
+}
+
 // 显示后续步骤
 function showNextSteps(config) {
   console.log('\n🎉 Success! Your project has been created.');
   console.log('\nNext steps:');
 
+  const packageManager = getPackageManager(config);
+  const installCmd = `${packageManager} install`;
+  const runCmd = `${packageManager} run`;
+
   const steps = [
     `cd ${config.projectName}`,
-    'npm run dev'
+    `${runCmd} dev`
   ];
 
-  // 对于某些脚手架工具，可能需要先安装依赖
-  const needsInstall = ['nestjs', 'cra-ts'].includes(config.techStack);
+  // 检查是否已经自动安装了依赖
+  const autoInstalled = ['nestjs', 'cra-ts'].includes(config.techStack);
+  const needsManualInstall = !autoInstalled;
 
-  if (needsInstall) {
-    steps.splice(1, 0, 'npm install');
+  // 如果需要手动安装依赖
+  if (needsManualInstall) {
+    steps.splice(1, 0, installCmd);
+  }
+
+  // 如果选择了husky但没有自动安装，需要先运行prepare来初始化git hooks
+  if (config.features.includes('husky') && needsManualInstall) {
+    steps.splice(2, 0, `${runCmd} prepare  # Initialize Husky Git hooks`);
   }
 
   steps.forEach((step, index) => {
@@ -532,39 +720,38 @@ function showNextSteps(config) {
     console.log(`${steps.length + index + 1}. ${chalk.cyan.bold(cmd)}`);
   });
 
+  // 如果设置了Git hooks，给出提示
+  if (config.features.includes('husky') && config.features.includes('lint-staged')) {
+    console.log('\n🔗 Git hooks are now active! Code will be automatically linted and formatted before each commit.');
+  }
+
   console.log('\nHappy coding! 🎊');
 }
 
 // 获取技术栈特定的额外命令
 function getExtraCommands(config) {
   const commands = [];
+  const packageManager = getPackageManager(config);
+  const runCmd = `${packageManager} run`;
 
   switch (config.techStack) {
     case 'next-ts-tailwind':
-    case 'next-js-css':
-      commands.push('npm run lint (to run ESLint)');
-      if (config.features.includes('jest')) {
-        commands.push('npm run test (to run tests)');
-      }
+      commands.push(`${runCmd} lint (to run ESLint)`);
       break;
 
     case 'nestjs':
-      commands.push('npm run start:dev (to run in development mode)');
-      commands.push('npm run test (to run tests)');
+      commands.push(`${runCmd} start:dev (to run in development mode)`);
       break;
 
     case 'nuxt-vue3':
     case 'nuxt3':
-      commands.push('npm run dev (to start development server)');
-      commands.push('npm run build (to build for production)');
+      commands.push(`${runCmd} dev (to start development server)`);
+      commands.push(`${runCmd} build (to build for production)`);
       break;
 
     default:
       if (config.features.includes('eslint')) {
-        commands.push('npm run lint (to run ESLint)');
-      }
-      if (config.features.includes('jest')) {
-        commands.push('npm run test (to run tests)');
+        commands.push(`${runCmd} lint (to run ESLint)`);
       }
       break;
   }

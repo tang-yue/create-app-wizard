@@ -12,8 +12,11 @@ npm run dev
 node bin/index.js
 
 # 方式3：全局安装后使用
-npm install -g .
-create-demo
+npm install -g create-app-wizard
+create-app
+
+# 方式4：使用npx直接运行
+npx create-app-wizard
 ```
 
 ### 2. 跟随交互提示
@@ -21,19 +24,19 @@ create-demo
 CLI会引导你完成以下步骤：
 
 ```
-🚀 Welcome to Interactive CLI Demo!
+🚀 Welcome to create-app-wizard!
 
 ? What is the name of your project? my-awesome-app
 ? Select a project type: Full-stack Web App (Next.js + API)
 ? Choose your tech stack: Next.js + TypeScript + Tailwind
-? Select additional features: ESLint, Prettier, Jest, GitHub Actions
+? Select additional features: ESLint, Prettier, Husky, Lint Staged, GitHub Actions
 ? Does this look good? Yes
 
 📋 Project Configuration:
 Project Name: my-awesome-app
 Project Type: fullstack
 Tech Stack: next-ts-tailwind
-Features: eslint, prettier, jest, github-actions
+Features: eslint, prettier, husky, lint-staged, github-actions
 
 Creating your project... ✓
 
@@ -41,10 +44,11 @@ Creating your project... ✓
 
 Next steps:
 1. cd my-awesome-app
-2. npm install
-3. npm run dev
+2. npm run dev  # Dependencies are already installed!
 
 Happy coding! 🎊
+
+ℹ️  For NestJS and Create React App projects, dependencies are installed automatically.
 ```
 
 ## 功能详解
@@ -57,33 +61,23 @@ Happy coding! 🎊
 | ⚛️ React Frontend App | React 前端应用 | 单页应用开发 |
 | 🟢 Node.js API Server | Node.js API 服务器 | 后端API开发 |
 | 📱 Vue.js App | Vue.js 应用 | Vue生态系统开发 |
-| 🎯 Minimal JavaScript Project | 基础JavaScript项目 | 学习和原型开发 |
 
 ### 技术栈选择
 
 #### Full-stack Web App
 - **Next.js + TypeScript + Tailwind**: 现代化全栈开发
-- **Next.js + JavaScript + CSS**: 传统全栈开发
 - **Nuxt.js + Vue 3**: Vue全栈开发
 
 #### React Frontend App
 - **React + TypeScript + Vite**: 现代化React开发
-- **React + JavaScript + Vite**: 传统React开发
 - **Create React App + TypeScript**: CRA开发
 
 #### Node.js API Server
-- **Express + TypeScript**: 企业级API开发
-- **Fastify + TypeScript**: 高性能API开发
 - **NestJS**: 企业级Node.js框架
 
 #### Vue.js App
 - **Vue 3 + TypeScript + Vite**: 现代化Vue开发
-- **Vue 3 + JavaScript + Vite**: 传统Vue开发
 - **Nuxt 3**: Vue全栈框架
-
-#### Minimal JavaScript Project
-- **Vanilla JavaScript**: 原生JS开发
-- **Node.js + TypeScript**: 基础Node.js开发
 
 ### 附加功能
 
@@ -94,42 +88,75 @@ Happy coding! 🎊
 | 📦 pnpm | 使用pnpm作为包管理器 | 高效包管理器 |
 | 🔧 ESLint | 代码质量检查 | 代码规范 |
 | 🔧 Prettier | 代码格式化 | 代码美化 |
-| 🧪 Jest | 单元测试框架 | 测试驱动开发 |
+| 🔗 Husky | Git提交钩子 | 自动化质量检查 |
+| 📋 Lint Staged | 增量代码检查 | 只检查变更文件 |
 | 📚 Storybook | 组件文档工具 | UI组件开发 |
 | 🚀 GitHub Actions | CI/CD配置 | 自动化部署 |
 
 ## 项目结构
 
-创建的项目包含以下文件：
+### 真实项目结构 (使用官方工具)
 
+根据你选择的技术栈，项目将使用对应的官方脚手架工具生成完整项目：
+
+**Next.js 项目结构**:
 ```
-my-awesome-app/
-├── package.json          # 项目配置和依赖
-├── README.md            # 项目说明文档
-├── .gitignore           # Git忽略文件
-└── src/
-    └── index.js         # 主入口文件
+my-next-app/
+├── app/                  # Next.js 14 App Router
+├── components/           # React 组件
+├── lib/                  # 工具函数
+├── public/               # 静态资源
+├── tailwind.config.js    # Tailwind 配置
+├── next.config.js        # Next.js 配置
+├── package.json          # 完整依赖和脚本
+└── README.md             # 官方文档
 ```
 
-### package.json 结构
+**Vue/Nuxt 项目结构**:
+```
+my-vue-app/
+├── components/           # Vue 组件
+├── pages/               # 页面路由
+├── public/              # 静态资源
+├── nuxt.config.ts       # Nuxt 配置
+├── package.json         # 项目配置
+└── README.md            # 项目文档
+```
 
-根据你的选择，会自动配置：
+### package.json 配置
 
+CLI 会根据你的选择动态配置 `package.json`：
+
+#### 脚本配置
 ```json
 {
-  "name": "my-awesome-app",
-  "version": "0.1.0",
-  "description": "A fullstack project created with interactive CLI",
-  "main": "index.js",
   "scripts": {
-    "dev": "npm run start",
-    "start": "node index.js"
-  },
+    "dev": "next dev",           // 或其他框架的开发命令
+    "build": "next build",       // 构建命令
+    "start": "next start",       // 生产启动命令
+    "lint": "next lint",         // ESLint 检查
+    "lint:fix": "next lint --fix", // 自动修复
+    "format": "prettier --write .", // 代码格式化
+    "prepare": "husky install"   // Husky Git 钩子 (如果选择)
+  }
+}
+```
+
+#### 依赖配置
+```json
+{
   "dependencies": {
-    // 根据选择的功能自动添加
+    // 框架核心依赖 (Next.js, Vue, React等)
+    "next": "^14.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
   },
   "devDependencies": {
-    // ESLint, Prettier, Jest等
+    // 代码质量工具 (如果选择)
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "husky": "^8.0.0",
+    "lint-staged": "^13.0.0"
   }
 }
 ```
